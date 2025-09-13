@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C-Wallet - 加密货币钱包</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部导航 -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-wallet"></i>
+                <span>C-Wallet</span>
+            </div>
+            <div class="network-selector">
+                <select id="networkSelect">
+                    <option value="ethereum">以太坊主网</option>
+                    <option value="polygon">Polygon</option>
+                    <option value="bsc">BSC</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 欢迎页面 -->
+            <div id="welcomePage" class="page active">
+                <div class="welcome-container">
+                    <div class="welcome-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <h1>欢迎使用 C-Wallet</h1>
+                    <p>安全、简单的加密货币钱包</p>
+                    <div class="welcome-buttons">
+                        <button id="createWalletBtn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            创建新钱包
+                        </button>
+                        <button id="importWalletBtn" class="btn btn-secondary">
+                            <i class="fas fa-download"></i>
+                            导入钱包
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 创建钱包页面 -->
+            <div id="createWalletPage" class="page">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showPage('welcomePage')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>创建新钱包</h2>
+                </div>
+                <div class="create-wallet-container">
+                    <div class="step-indicator">
+                        <div class="step active" data-step="1">1</div>
+                        <div class="step" data-step="2">2</div>
+                        <div class="step" data-step="3">3</div>
+                    </div>
+                    
+                    <!-- 步骤1：设置密码 -->
+                    <div id="step1" class="step-content active">
+                        <h3>设置钱包密码</h3>
+                        <p>此密码用于保护您的钱包，请妥善保管</p>
+                        <div class="form-group">
+                            <label>密码</label>
+                            <input type="password" id="walletPassword" placeholder="请输入密码">
+                        </div>
+                        <div class="form-group">
+                            <label>确认密码</label>
+                            <input type="password" id="confirmPassword" placeholder="请再次输入密码">
+                        </div>
+                        <button id="nextStep1" class="btn btn-primary">下一步</button>
+                    </div>
+
+                    <!-- 步骤2：备份助记词 -->
+                    <div id="step2" class="step-content">
+                        <h3>备份助记词</h3>
+                        <p class="warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            请将助记词按顺序抄写并妥善保管，这是恢复钱包的唯一方式
+                        </p>
+                        <div id="mnemonicDisplay" class="mnemonic-grid"></div>
+                        <div class="backup-actions">
+                            <button id="copyMnemonic" class="btn btn-secondary">
+                                <i class="fas fa-copy"></i>
+                                复制助记词
+                            </button>
+                            <button id="nextStep2" class="btn btn-primary">我已备份</button>
+                        </div>
+                    </div>
+
+                    <!-- 步骤3：验证助记词 -->
+                    <div id="step3" class="step-content">
+                        <h3>验证助记词</h3>
+                        <p>请按顺序点击助记词以验证您已正确备份</p>
+                        <div id="verifyMnemonic" class="mnemonic-verify"></div>
+                        <div id="selectedWords" class="selected-words"></div>
+                        <button id="completeCreate" class="btn btn-primary" disabled>完成创建</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 导入钱包页面 -->
+            <div id="importWalletPage" class="page">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showPage('welcomePage')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>导入钱包</h2>
+                </div>
+                <div class="import-wallet-container">
+                    <div class="import-methods">
+                        <div class="import-method active" data-method="mnemonic">
+                            <i class="fas fa-key"></i>
+                            <span>助记词</span>
+                        </div>
+                        <div class="import-method" data-method="privatekey">
+                            <i class="fas fa-lock"></i>
+                            <span>私钥</span>
+                        </div>
+                    </div>
+                    
+                    <div id="mnemonicImport" class="import-content active">
+                        <div class="form-group">
+                            <label>助记词</label>
+                            <textarea id="importMnemonic" placeholder="请输入12个助记词，用空格分隔"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div id="privatekeyImport" class="import-content">
+                        <div class="form-group">
+                            <label>私钥</label>
+                            <input type="password" id="importPrivateKey" placeholder="请输入私钥">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>钱包密码</label>
+                        <input type="password" id="importPassword" placeholder="设置钱包密码">
+                    </div>
+                    
+                    <button id="importWalletSubmit" class="btn btn-primary">导入钱包</button>
+                </div>
+            </div>
+
+            <!-- 钱包主页 -->
+            <div id="walletPage" class="page">
+                <div class="wallet-header">
+                    <div class="account-info">
+                        <div class="account-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="account-details">
+                            <div class="account-name">账户 1</div>
+                            <div class="account-address" id="walletAddress">0x...</div>
+                        </div>
+                        <button class="copy-address" onclick="copyAddress()">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="wallet-actions">
+                        <button class="action-btn" onclick="showPage('settingsPage')">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="balance-section">
+                    <div class="balance-card">
+                        <div class="balance-amount">
+                            <span id="mainBalance">0.00</span>
+                            <span class="currency">ETH</span>
+                        </div>
+                        <div class="balance-usd" id="balanceUSD">$0.00 USD</div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-button" onclick="showPage('sendPage')">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>发送</span>
+                    </button>
+                    <button class="action-button" onclick="showPage('receivePage')">
+                        <i class="fas fa-qrcode"></i>
+                        <span>接收</span>
+                    </button>
+                    <button class="action-button" onclick="refreshBalance()">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>刷新</span>
+                    </button>
+                </div>
+
+                <div class="tokens-section">
+                    <div class="section-header">
+                        <h3>代币</h3>
+                        <button class="add-token-btn" onclick="showPage('addTokenPage')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div id="tokensList" class="tokens-list">
+                        <!-- 代币列表将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <div class="transactions-section">
+                    <div class="section-header">
+                        <h3>最近交易</h3>
+                        <button class="view-all-btn">查看全部</button>
+                    </div>
+                    <div id="transactionsList" class="transactions-list">
+                        <!-- 交易记录将在这里动态生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 发送页面 -->
+            <div id="sendPage" class="page">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showPage('walletPage')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>发送</h2>
+                </div>
+                <div class="send-container">
+                    <div class="form-group">
+                        <label>接收地址</label>
+                        <input type="text" id="sendToAddress" placeholder="输入接收地址或ENS域名">
+                        <button class="scan-btn">
+                            <i class="fas fa-qrcode"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>金额</label>
+                        <div class="amount-input">
+                            <input type="number" id="sendAmount" placeholder="0.00">
+                            <select id="sendToken">
+                                <option value="ETH">ETH</option>
+                            </select>
+                        </div>
+                        <div class="amount-usd" id="sendAmountUSD">$0.00 USD</div>
+                    </div>
+                    
+                    <div class="gas-section">
+                        <div class="gas-header">
+                            <label>Gas费用</label>
+                            <span class="gas-amount" id="gasAmount">0.001 ETH</span>
+                        </div>
+                        <div class="gas-options">
+                            <div class="gas-option active" data-speed="slow">
+                                <div class="gas-speed">慢速</div>
+                                <div class="gas-time">~5分钟</div>
+                            </div>
+                            <div class="gas-option" data-speed="standard">
+                                <div class="gas-speed">标准</div>
+                                <div class="gas-time">~2分钟</div>
+                            </div>
+                            <div class="gas-option" data-speed="fast">
+                                <div class="gas-speed">快速</div>
+                                <div class="gas-time">~30秒</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="sendTransactionBtn" class="btn btn-primary">发送交易</button>
+                </div>
+            </div>
+
+            <!-- 接收页面 -->
+            <div id="receivePage" class="page">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showPage('walletPage')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>接收</h2>
+                </div>
+                <div class="receive-container">
+                    <div class="qr-section">
+                        <div id="qrcode" class="qr-code"></div>
+                        <p>扫描二维码或复制地址</p>
+                    </div>
+                    <div class="address-section">
+                        <div class="address-display">
+                            <span id="receiveAddress">0x...</span>
+                            <button class="copy-btn" onclick="copyReceiveAddress()">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置页面 -->
+            <div id="settingsPage" class="page">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showPage('walletPage')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>设置</h2>
+                </div>
+                <div class="settings-container">
+                    <div class="settings-section">
+                        <h3>安全</h3>
+                        <div class="setting-item" onclick="showMnemonic()">
+                            <div class="setting-info">
+                                <i class="fas fa-key"></i>
+                                <span>显示助记词</span>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="setting-item" onclick="exportPrivateKey()">
+                            <div class="setting-info">
+                                <i class="fas fa-lock"></i>
+                                <span>导出私钥</span>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3>钱包</h3>
+                        <div class="setting-item" onclick="clearWallet()">
+                            <div class="setting-info">
+                                <i class="fas fa-trash"></i>
+                                <span>清除钱包数据</span>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 模态框 -->
+        <div id="modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">标题</h3>
+                    <button class="modal-close" onclick="closeModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- 模态框内容 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载指示器 -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>处理中...</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
+    <script src="config.js"></script>
+    <script src="wallet.js"></script>
+</body>
+</html>

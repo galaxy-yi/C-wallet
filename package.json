@@ -1,0 +1,39 @@
+{
+  "name": "c-wallet",
+  "version": "1.0.0",
+  "description": "一个类似MetaMask的Web3加密货币钱包",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 8000 -o",
+    "dev": "http-server -p 8000 -o -c-1",
+    "serve": "python -m http.server 8000"
+  },
+  "keywords": [
+    "wallet",
+    "cryptocurrency",
+    "ethereum",
+    "web3",
+    "blockchain",
+    "metamask"
+  ],
+  "author": "C-Wallet Team",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "dependencies": {
+    "ethers": "^5.7.2",
+    "qrcode": "^1.5.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/c-wallet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/c-wallet/issues"
+  },
+  "homepage": "https://github.com/your-username/c-wallet#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

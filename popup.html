@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C-Wallet</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="wallet-container">
+        <!-- 头部 -->
+        <header class="wallet-header">
+            <div class="logo">
+                <img src="icon32.png" alt="C-Wallet" class="logo-icon">
+                <span class="logo-text">C-Wallet</span>
+            </div>
+            <div class="network-indicator">
+                <div class="network-dot" id="networkDot"></div>
+                <select id="networkSelect" class="network-select">
+                    <option value="ethereum">以太坊</option>
+                    <option value="goerli">Goerli测试网</option>
+                    <option value="polygon">Polygon</option>
+                    <option value="bsc">BSC</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 欢迎页面 -->
+            <div id="welcomePage" class="page active">
+                <div class="welcome-content">
+                    <div class="welcome-icon">
+                        <img src="icon48.png" alt="C-Wallet">
+                    </div>
+                    <h2>欢迎使用 C-Wallet</h2>
+                    <p>安全的Web3钱包扩展</p>
+                    <div class="welcome-buttons">
+                        <button id="createWalletBtn" class="btn btn-primary">
+                            <i class="icon-plus"></i>
+                            创建钱包
+                        </button>
+                        <button id="importWalletBtn" class="btn btn-secondary">
+                            <i class="icon-import"></i>
+                            导入钱包
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 钱包主页 -->
+            <div id="walletPage" class="page">
+                <!-- 账户信息 -->
+                <div class="account-section">
+                    <div class="account-header">
+                        <div class="account-avatar">
+                            <div class="avatar-circle"></div>
+                        </div>
+                        <div class="account-info">
+                            <div class="account-name">账户 1</div>
+                            <div class="account-address" id="accountAddress">0x...</div>
+                        </div>
+                        <button class="copy-btn" id="copyAddressBtn" title="复制地址">
+                            <i class="icon-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 余额显示 -->
+                <div class="balance-section">
+                    <div class="balance-amount">
+                        <span id="mainBalance">0.00</span>
+                        <span class="balance-currency" id="balanceCurrency">ETH</span>
+                    </div>
+                    <div class="balance-usd" id="balanceUSD">$0.00 USD</div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="action-buttons">
+                    <button class="action-btn" id="sendBtn">
+                        <i class="icon-send"></i>
+                        <span>发送</span>
+                    </button>
+                    <button class="action-btn" id="receiveBtn">
+                        <i class="icon-receive"></i>
+                        <span>接收</span>
+                    </button>
+                    <button class="action-btn" id="swapBtn">
+                        <i class="icon-swap"></i>
+                        <span>交换</span>
+                    </button>
+                </div>
+
+                <!-- 资产列表 -->
+                <div class="assets-section">
+                    <div class="section-header">
+                        <h3>资产</h3>
+                        <button class="add-token-btn" id="addTokenBtn">
+                            <i class="icon-plus"></i>
+                        </button>
+                    </div>
+                    <div class="assets-list" id="assetsList">
+                        <!-- 资产项目将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 活动记录 -->
+                <div class="activity-section">
+                    <div class="section-header">
+                        <h3>活动</h3>
+                        <button class="view-all-btn" id="viewAllBtn">查看全部</button>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <!-- 活动记录将在这里动态生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 发送页面 -->
+            <div id="sendPage" class="page">
+                <div class="page-header">
+                    <button class="back-btn" id="sendBackBtn">
+                        <i class="icon-arrow-left"></i>
+                    </button>
+                    <h2>发送</h2>
+                    <div class="header-spacer"></div>
+                </div>
+                
+                <div class="send-form">
+                    <div class="form-group">
+                        <label>资产</label>
+                        <select id="sendAsset" class="form-select">
+                            <option value="ETH">ETH</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>金额</label>
+                        <div class="amount-input">
+                            <input type="number" id="sendAmount" placeholder="0.00" step="any">
+                            <button class="max-btn" id="maxBtn">最大</button>
+                        </div>
+                        <div class="amount-usd" id="sendAmountUSD">$0.00 USD</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>接收地址</label>
+                        <div class="address-input">
+                            <input type="text" id="sendToAddress" placeholder="输入地址或ENS名称">
+                            <button class="scan-btn" id="scanBtn" title="扫描二维码">
+                                <i class="icon-qr"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="gas-section">
+                        <div class="gas-header">
+                            <span>Gas费用</span>
+                            <span class="gas-amount" id="gasAmount">~$2.50</span>
+                        </div>
+                        <div class="gas-options">
+                            <div class="gas-option" data-speed="slow">
+                                <div class="gas-speed">慢</div>
+                                <div class="gas-time">~5分钟</div>
+                            </div>
+                            <div class="gas-option active" data-speed="standard">
+                                <div class="gas-speed">标准</div>
+                                <div class="gas-time">~2分钟</div>
+                            </div>
+                            <div class="gas-option" data-speed="fast">
+                                <div class="gas-speed">快</div>
+                                <div class="gas-time">~30秒</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="confirmSendBtn" class="btn btn-primary btn-full">确认发送</button>
+                </div>
+            </div>
+
+            <!-- 接收页面 -->
+            <div id="receivePage" class="page">
+                <div class="page-header">
+                    <button class="back-btn" id="receiveBackBtn">
+                        <i class="icon-arrow-left"></i>
+                    </button>
+                    <h2>接收</h2>
+                    <div class="header-spacer"></div>
+                </div>
+                
+                <div class="receive-content">
+                    <div class="qr-section">
+                        <div class="qr-code" id="qrCode">
+                            <!-- 二维码将在这里生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="address-section">
+                        <div class="address-label">您的地址</div>
+                        <div class="address-display">
+                            <span class="address-text" id="receiveAddress">0x...</span>
+                            <button class="copy-btn" id="copyReceiveBtn">
+                                <i class="icon-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="receive-warning">
+                        <i class="icon-warning"></i>
+                        <span>仅发送 <span id="receiveNetworkName">以太坊</span> 网络上的资产到此地址</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置页面 -->
+            <div id="settingsPage" class="page">
+                <div class="page-header">
+                    <button class="back-btn" id="settingsBackBtn">
+                        <i class="icon-arrow-left"></i>
+                    </button>
+                    <h2>设置</h2>
+                    <div class="header-spacer"></div>
+                </div>
+                
+                <div class="settings-content">
+                    <div class="settings-section">
+                        <h3>安全</h3>
+                        <div class="setting-item" id="showSeedBtn">
+                            <div class="setting-info">
+                                <i class="icon-key"></i>
+                                <span>显示助记词</span>
+                            </div>
+                            <i class="icon-arrow-right"></i>
+                        </div>
+                        <div class="setting-item" id="exportPrivateKeyBtn">
+                            <div class="setting-info">
+                                <i class="icon-lock"></i>
+                                <span>导出私钥</span>
+                            </div>
+                            <i class="icon-arrow-right"></i>
+                        </div>
+                        <div class="setting-item" id="changePasswordBtn">
+                            <div class="setting-info">
+                                <i class="icon-shield"></i>
+                                <span>更改密码</span>
+                            </div>
+                            <i class="icon-arrow-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3>常规</h3>
+                        <div class="setting-item" id="aboutBtn">
+                            <div class="setting-info">
+                                <i class="icon-info"></i>
+                                <span>关于</span>
+                            </div>
+                            <i class="icon-arrow-right"></i>
+                        </div>
+                        <div class="setting-item" id="lockWalletBtn">
+                            <div class="setting-info">
+                                <i class="icon-logout"></i>
+                                <span>锁定钱包</span>
+                            </div>
+                            <i class="icon-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="nav-item active" data-page="walletPage">
+                <i class="icon-wallet"></i>
+                <span>钱包</span>
+            </button>
+            <button class="nav-item" data-page="settingsPage">
+                <i class="icon-settings"></i>
+                <span>设置</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">标题</h3>
+                <button class="modal-close" id="modalClose">
+                    <i class="icon-close"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 模态框内容 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载指示器 -->
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>处理中...</p>
+    </div>
+
+    <!-- 通知 -->
+    <div id="notification" class="notification">
+        <div class="notification-content">
+            <i class="notification-icon"></i>
+            <span class="notification-text"></span>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
